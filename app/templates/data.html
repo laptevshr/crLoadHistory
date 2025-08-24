@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Loaded Data</span>
+    <form method="post" action="/clear" onsubmit="return confirm('Очистить всю коллекцию? Это действие нельзя отменить.');" class="m-0 p-0">
+      <button class="btn btn-sm btn-outline-danger">Очистить</button>
+    </form>
+  </div>
+  <div class="card-body">
+    <form class="row g-2 mb-3" method="get" action="/data">
+      <div class="col-md-2">
+        <select class="form-select" name="source" onchange="this.form.submit()">
+          <option value="">(all sources)</option>
+          {% for s in sources %}
+          <option value="{{s}}" {% if s==source %}selected{% endif %}>{{s}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select" name="pair" onchange="this.form.submit()">
+          <option value="">(all pairs)</option>
+          {% for p in pairs %}
+          <option value="{{p}}" {% if p==pair %}selected{% endif %}>{{p}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input class="form-control" type="date" name="start" placeholder="start" value="{{start or ''}}" />
+      </div>
+      <div class="col-md-2">
+        <input class="form-control" type="date" name="end" placeholder="end" value="{{end or ''}}" />
+      </div>
+      <div class="col-md-1">
+        <input class="form-control" name="page_size" placeholder="size" value="{{page_size}}" />
+      </div>
+      <div class="col-md-1">
+        <button class="btn btn-secondary w-100">Filter</button>
+      </div>
+    </form>
+    <div class="table-responsive" style="max-height:60vh;">
+      <table class="table table-sm table-striped table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Time (UTC)</th><th>Source</th><th>Pair</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>{{ r.timestamp }}</td>
+            <td>{{ r.source }}</td>
+            <td>{{ r.pair }}</td>
+            <td>{{ '%.6f'|format(r.open) }}</td>
+            <td>{{ '%.6f'|format(r.high) }}</td>
+            <td>{{ '%.6f'|format(r.low) }}</td>
+            <td>{{ '%.6f'|format(r.close) }}</td>
+            <td>{{ r.volume }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <nav aria-label="pagination">
+      <ul class="pagination pagination-sm mt-3">
+        {% for p in range(1, total_pages+1) %}
+        <li class="page-item {% if p==page %}active{% endif %}">
+          <a class="page-link" href="?{% if source %}source={{source}}&{% endif %}{% if pair %}pair={{pair}}&{% endif %}{% if start %}start={{start}}&{% endif %}{% if end %}end={{end}}&{% endif %}page={{p}}&page_size={{page_size}}">{{p}}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <p class="small text-muted">Total: {{ total }} rows</p>
+  </div>
+</div>
+{% endblock %}

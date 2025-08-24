@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header">Load Historical Data</div>
+  <div class="card-body">
+    <form method="post" action="/load" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Source</label>
+        <select class="form-select" name="source" required>
+          <option value="coingecko">CoinGecko</option>
+          <option value="poloniex">Poloniex</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Pair</label>
+        <select class="form-select" name="pair" required>
+          {% for p in pairs %}
+          <option value="{{p}}">{{p}}</option>
+          {% endfor %}
+        </select>
+  <div class="form-text" id="quoteHint">Stablecoin quotes (USDT/USDC/etc) normalized to USD for CoinGecko.</div>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Interval (Poloniex)</label>
+        <select class="form-select" name="interval" id="intervalSelect">
+          <option value="1m">1m</option>
+          <option value="5m" selected>5m</option>
+          <option value="15m">15m</option>
+          <option value="30m">30m</option>
+          <option value="1h">1h</option>
+          <option value="4h">4h</option>
+          <option value="1d">1d</option>
+          <option value="1w">1w</option>
+          <option value="1mo">1mo</option>
+        </select>
+        <div class="form-text" id="intervalHint">Не используется для CoinGecko.</div>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Start Date</label>
+        <input class="form-control" type="date" name="start" required />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">End Date</label>
+        <input class="form-control" type="date" name="end" required />
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary">Load</button>
+      </div>
+    </form>
+    <p class="text-muted mt-3 small">Note: CoinGecko data collapses to price points; OHLC values will be identical.</p>
+    <script>
+      const pairSelect = document.querySelector('select[name="pair"]');
+      const sourceSelect = document.querySelector('select[name="source"]');
+      const quoteHint = document.getElementById('quoteHint');
+      const intervalSelect = document.getElementById('intervalSelect');
+      const intervalHint = document.getElementById('intervalHint');
+      function updateQuoteHint(){
+        const val = pairSelect.value || '';
+        const quote = val.split('_')[1] || '';
+        const stable = ['USDT','USDC','BUSD','DAI','TUSD','USDP','USDD'];
+        if(stable.includes(quote.toUpperCase())){
+          quoteHint.textContent = `Quote ${quote.toUpperCase()} будет отправлена CoinGecko как USD (нормализация).`;
+        } else {
+          quoteHint.textContent = 'Stablecoin quotes (USDT/USDC/etc) normalized to USD for CoinGecko.';
+        }
+      }
+      function updateIntervalState(){
+        const src = sourceSelect.value;
+        if(src === 'coingecko'){
+          intervalSelect.disabled = true;
+          intervalHint.style.visibility = 'visible';
+        } else {
+          intervalSelect.disabled = false;
+          intervalHint.style.visibility = 'hidden';
+        }
+      }
+      pairSelect.addEventListener('change', updateQuoteHint);
+      sourceSelect.addEventListener('change', updateIntervalState);
+      updateQuoteHint();
+      updateIntervalState();
+    </script>
+  </div>
+</div>
+{% endblock %}

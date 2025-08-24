@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Environments
+.venv/
+venv/
+env/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Logs / temp
+*.log
+*.tmp
+*.swp
+*.swo
+
+# Coverage / tests
+.coverage*
+htmlcov/
+.pytest_cache/
+coverage.xml
+pytestdebug.log
+
+# IDE / Editors
+.idea/
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker / runtime
+*.pid
+
+# Local config overrides
+config/configuration.local.conf
+
+# Data dirs
+data/
+mongo_data/
+
+# Caches
+.cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment files
+.env
+.env.*
