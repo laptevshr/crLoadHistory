@@ -35,6 +35,8 @@ docker compose up --build
 ```
 После запуска откройте http://localhost:8000
 
+Запуск локально: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
 ## Использование
 1. На главной странице выберите:
    - Source: coingecko или poloniex
